@@ -1,9 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\USER\\\\Documents\\\\Forte Projects\\\\NDI-Color\" -Recurse -Force)",
-      "Bash(Select-Object -First 100)",
-      "Bash(Format-Table -Property FullName, PSIsContainer)"
-    ]
-  }
-}

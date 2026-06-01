@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>NdiColorTrigger</RootNamespace>
+    <AssemblyName>NdiColorTrigger</AssemblyName>
+    <!-- x64 only — required by NDI SDK -->
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Image pixel manipulation for color analysis -->
+    <PackageReference Include="SixLabors.ImageSharp" Version="3.1.7" />
+    <!-- MVVM helpers: ObservableProperty, RelayCommand, etc. -->
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
+  </ItemGroup>
+
+  <!--
+    NDI SDK: Download from https://ndi.video/for-developers/ndi-sdk/
+    Place Processing.NDI.Lib.x64.dll in:
+      src/NdiColorTrigger/NDI/Processing.NDI.Lib.x64.dll
+    The DLL is NOT redistributable without a signed agreement with NDI.
+    Add it to .gitignore.
+  -->
+  <ItemGroup>
+    <None Include="NDI\Processing.NDI.Lib.x64.dll" Condition="Exists('NDI\Processing.NDI.Lib.x64.dll')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <!-- Copy default config to output so it's editable next to the exe -->
+  <ItemGroup>
+    <None Include="..\..\config.json" Link="config.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

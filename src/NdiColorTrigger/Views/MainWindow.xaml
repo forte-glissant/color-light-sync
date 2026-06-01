@@ -1,0 +1,468 @@
+<Window x:Class="NdiColorTrigger.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="NDI Color Trigger"
+        Height="780" Width="1400"
+        MinHeight="640" MinWidth="1200"
+        Background="{StaticResource BackgroundBrush}"
+        Closing="Window_Closing">
+
+    <Window.Resources>
+        <Style x:Key="PanelTitle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+        </Style>
+
+        <Style x:Key="SmallValue" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Background="{StaticResource SurfaceBrush}"
+                CornerRadius="4" Padding="10,8" Margin="0,0,0,8">
+            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Label Content="NDI Source:" VerticalAlignment="Center"/>
+                <ComboBox Width="330"
+                          ItemsSource="{Binding NdiSources}"
+                          SelectedItem="{Binding SelectedNdiSource, UpdateSourceTrigger=PropertyChanged}"
+                          VerticalAlignment="Center" Margin="4,0"/>
+                <Button Content="Refresh"
+                        Command="{Binding RefreshSourcesCommand}"
+                        Margin="4,0" VerticalAlignment="Center"/>
+                <Button Content="Connect"
+                        Command="{Binding ConnectCommand}"
+                        Margin="4,0,16,0" VerticalAlignment="Center"/>
+
+                <Separator Width="1" Height="28"
+                           Background="{StaticResource BorderBrush}"
+                           Margin="0,0,16,0"/>
+
+                <ToggleButton Content="{Binding OutputEnabledLabel}"
+                              IsChecked="{Binding OutputEnabled}"
+                              Width="150" Height="34"
+                              FontWeight="Bold"
+                              VerticalAlignment="Center"/>
+            </WrapPanel>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="580"/>
+            </Grid.ColumnDefinitions>
+
+            <Grid Grid.Column="0" Margin="0,0,8,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="180"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0"
+                        Background="{StaticResource SurfaceBrush}"
+                        CornerRadius="4" Margin="0,0,0,8">
+                    <Grid>
+                        <Image Source="{Binding PreviewBitmap}"
+                               Stretch="Uniform"
+                               RenderOptions.BitmapScalingMode="LowQuality"/>
+
+                        <TextBlock Text="No NDI source connected"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   FontSize="14"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding PreviewBitmap}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="1"
+                        Background="{StaticResource SurfaceBrush}"
+                        CornerRadius="4" Padding="8">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+                            <TextBlock Text="LOG"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       FontSize="10" FontWeight="Bold"
+                                       VerticalAlignment="Center"/>
+                            <Button DockPanel.Dock="Right" Content="Clear"
+                                    Command="{Binding ClearLogCommand}"
+                                    HorizontalAlignment="Right"
+                                    Padding="8,2" FontSize="11"/>
+                        </DockPanel>
+                        <ScrollViewer x:Name="LogScrollViewer"
+                                      VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding LogEntries}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}"
+                                                   Foreground="#BBBBBB"
+                                                   FontFamily="Consolas"
+                                                   FontSize="11"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+            </Grid>
+
+            <Border Grid.Column="1"
+                    Background="{StaticResource SurfaceBrush}"
+                    CornerRadius="4" Padding="10">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0">
+                        <TextBlock Text="DETECTED COLOR" Style="{StaticResource PanelTitle}"/>
+
+                        <Border Height="58" CornerRadius="4" Margin="0,0,0,8"
+                                Background="{Binding DetectedColorBrush}">
+                            <TextBlock Text="{Binding DetectedColorName}"
+                                       Foreground="White" FontSize="20" FontWeight="Bold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Effect="{StaticResource TextShadow}"/>
+                        </Border>
+
+                        <TextBlock Text="DOMINANCE" Style="{StaticResource PanelTitle}" Margin="0,0,0,4"/>
+                        <Grid Margin="0,0,0,12">
+                            <ProgressBar Value="{Binding DominancePercent}"
+                                         Maximum="100" Height="14"
+                                         Foreground="{Binding DetectedColorBrush}"/>
+                            <TextBlock Text="{Binding DominancePercent, StringFormat={}{0:F1}%}"
+                                       Foreground="White" FontSize="10" FontWeight="Bold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+
+                        <TextBlock Text="VOTE DISTRIBUTION" Style="{StaticResource PanelTitle}" Margin="0,0,0,6"/>
+                        <ItemsControl ItemsSource="{Binding ColorVotes}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,3">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="90"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="44"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding Name}"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                   FontSize="13" VerticalAlignment="Center"/>
+                                        <ProgressBar Grid.Column="1"
+                                                     Value="{Binding Percent}" Maximum="100"
+                                                     Height="10"
+                                                     Foreground="{Binding ColorBrush}"
+                                                     Margin="4,0"/>
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{Binding Percent, StringFormat={}{0:F0}%}"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                                   FontSize="12"
+                                                   HorizontalAlignment="Right"
+                                                   VerticalAlignment="Center"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <Separator Grid.Row="1" Background="{StaticResource BorderBrush}" Margin="0,10"/>
+
+                    <TabControl Grid.Row="2">
+                        <TabItem Header="Palette">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <StackPanel Margin="0,10,4,0">
+                                    <TextBlock Text="PALETTE EDITOR" Style="{StaticResource PanelTitle}"/>
+
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="112"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Edit color" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox Grid.Column="1"
+                                                  ItemsSource="{Binding PaletteColors}"
+                                                  DisplayMemberPath="Name"
+                                                  SelectedItem="{Binding SelectedColorToEdit}"/>
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="112"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Name" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox Grid.Column="1" Text="{Binding SelectedColorToEdit.Name, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="112"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="54"/>
+                                            <ColumnDefinition Width="54"/>
+                                            <ColumnDefinition Width="54"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="HEX / RGB" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox Grid.Column="1" Text="{Binding SelectedColorToEdit.Hex, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0"/>
+                                        <TextBox Grid.Column="2" Text="{Binding SelectedColorToEdit.RValue, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0"/>
+                                        <TextBox Grid.Column="3" Text="{Binding SelectedColorToEdit.GValue, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0"/>
+                                        <TextBox Grid.Column="4" Text="{Binding SelectedColorToEdit.BValue, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="112"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="MA3 cue" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox Grid.Column="1" Text="{Binding SelectedColorToEdit.OscCue, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </Grid>
+
+                                    <TextBlock Text="RGB FILTER RANGE" Style="{StaticResource PanelTitle}"/>
+
+                                    <TextBlock Text="Red min / max" Foreground="#FF8A80" FontWeight="Bold" FontSize="11" Margin="0,4,0,2"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                        <Slider Width="175" Minimum="0" Maximum="255" Value="{Binding SelectedColorToEdit.RMin, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0"/>
+                                        <TextBlock Text="{Binding SelectedColorToEdit.RMin, StringFormat={}{0:F0}}" Style="{StaticResource SmallValue}" Margin="0,0,8,0"/>
+                                        <Slider Width="175" Minimum="0" Maximum="255" Value="{Binding SelectedColorToEdit.RMax, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0"/>
+                                        <TextBlock Text="{Binding SelectedColorToEdit.RMax, StringFormat={}{0:F0}}" Style="{StaticResource SmallValue}"/>
+                                    </StackPanel>
+
+                                    <TextBlock Text="Green min / max" Foreground="#9BE77D" FontWeight="Bold" FontSize="11" Margin="0,4,0,2"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                        <Slider Width="175" Minimum="0" Maximum="255" Value="{Binding SelectedColorToEdit.GMin, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0"/>
+                                        <TextBlock Text="{Binding SelectedColorToEdit.GMin, StringFormat={}{0:F0}}" Style="{StaticResource SmallValue}" Margin="0,0,8,0"/>
+                                        <Slider Width="175" Minimum="0" Maximum="255" Value="{Binding SelectedColorToEdit.GMax, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0"/>
+                                        <TextBlock Text="{Binding SelectedColorToEdit.GMax, StringFormat={}{0:F0}}" Style="{StaticResource SmallValue}"/>
+                                    </StackPanel>
+
+                                    <TextBlock Text="Blue min / max" Foreground="#82B1FF" FontWeight="Bold" FontSize="11" Margin="0,4,0,2"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                        <Slider Width="175" Minimum="0" Maximum="255" Value="{Binding SelectedColorToEdit.BMin, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0"/>
+                                        <TextBlock Text="{Binding SelectedColorToEdit.BMin, StringFormat={}{0:F0}}" Style="{StaticResource SmallValue}" Margin="0,0,8,0"/>
+                                        <Slider Width="175" Minimum="0" Maximum="255" Value="{Binding SelectedColorToEdit.BMax, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0"/>
+                                        <TextBlock Text="{Binding SelectedColorToEdit.BMax, StringFormat={}{0:F0}}" Style="{StaticResource SmallValue}"/>
+                                    </StackPanel>
+
+                                    <Button Content="Send Selected Color"
+                                            Command="{Binding TestSelectedColorCommand}"
+                                            Height="30" Margin="0,0,0,10"/>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </TabItem>
+
+                        <TabItem Header="Outputs">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <StackPanel Margin="0,10,4,0">
+                                    <TextBlock Text="OSC TO GRANDMA 3" Style="{StaticResource PanelTitle}"/>
+
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="120"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="70"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Target IP" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox Grid.Column="1" Text="{Binding Osc.TargetIp, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0"/>
+                                        <TextBox Grid.Column="2" Text="{Binding Osc.TargetPort, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </Grid>
+
+                                    <TextBlock Text="PER-COLOR OSC" Style="{StaticResource PanelTitle}" Margin="0,4,0,8"/>
+
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="120"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Color" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox Grid.Column="1"
+                                                  ItemsSource="{Binding PaletteColors}"
+                                                  DisplayMemberPath="Name"
+                                                  SelectedItem="{Binding SelectedOutputColor}"/>
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="120"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="OSC path" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox Grid.Column="1" Text="{Binding SelectedOutputColor.OscPath, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="120"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Argument" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox Grid.Column="1" Text="{Binding SelectedOutputColor.OscArgument, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </Grid>
+
+                                    <TextBlock Text="Kosongkan untuk pakai default template di bawah."
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               FontSize="11" FontStyle="Italic" Margin="120,0,0,12"/>
+
+                                    <TextBlock Text="DEFAULT TEMPLATE (fallback)" Style="{StaticResource PanelTitle}" Margin="0,4,0,8"/>
+
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="120"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="OSC path" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox Grid.Column="1" Text="{Binding Osc.CommandTemplate, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,16">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="120"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Argument" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox Grid.Column="1" Text="{Binding Osc.ArgumentTemplate, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </Grid>
+
+                                    <TextBlock Text="ARTNET TO PANGOLIN BEYOND" Style="{StaticResource PanelTitle}"/>
+
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="120"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Bind / Target" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox Grid.Column="1" Text="{Binding ArtNet.BindNic, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0"/>
+                                        <TextBox Grid.Column="2" Text="{Binding ArtNet.TargetIp, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="120"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Net / Uni / Ch" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox Grid.Column="1" Text="{Binding ArtNet.Net, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0"/>
+                                        <TextBox Grid.Column="2" Text="{Binding ArtNet.Subnet, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0"/>
+                                        <TextBox Grid.Column="3" Text="{Binding ArtNet.Universe, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0"/>
+                                        <TextBox Grid.Column="4" Text="{Binding ArtNet.StartChannel, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </Grid>
+
+                                    <CheckBox Content="Send ArtNet keepalive at analysis rate"
+                                              IsChecked="{Binding ArtNet.Keepalive}"
+                                              Margin="120,0,0,12"/>
+
+                                    <TextBlock Text="{Binding OscStatus}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,4,0,2"/>
+                                    <TextBlock Text="{Binding ArtNetStatus}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </TabItem>
+
+                        <TabItem Header="Analysis">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <StackPanel Margin="0,10,4,0">
+                                    <TextBlock Text="ANALYSIS SETTINGS" Style="{StaticResource PanelTitle}"/>
+
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="150"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="FPS" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox Grid.Column="1" Text="{Binding Config.AnalysisFps, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="150"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Hysteresis frames" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox Grid.Column="1" Text="{Binding Config.HysteresisFrames, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="150"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Min dominance %" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox Grid.Column="1" Text="{Binding MinDominancePercent, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:F0}}"/>
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="150"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Fallback threshold %" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox Grid.Column="1" Text="{Binding MinFallbackPercent, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:F0}}"/>
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="150"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Downscale" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox Grid.Column="1" Text="{Binding DownscaleWidth, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0"/>
+                                        <TextBox Grid.Column="2" Text="{Binding DownscaleHeight, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </Grid>
+
+                                    <TextBlock Text="{Binding FrameRateStatus}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11"/>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </TabItem>
+                    </TabControl>
+
+                    <Button Grid.Row="3"
+                            Content="Save Configuration"
+                            Command="{Binding SaveConfigCommand}"
+                            Height="32" Margin="0,10,0,0"
+                            FontWeight="Bold"/>
+                </Grid>
+            </Border>
+        </Grid>
+
+    </Grid>
+</Window>

@@ -1,0 +1,109 @@
+{
+  "ndi_source_name": "",
+  "analysis_fps": 5,
+  "downscale": [
+    256,
+    144
+  ],
+  "dominance_method": "rgb_bounding_box_majority",
+  "min_dominance_threshold": 0.3,
+  "hysteresis_frames": 2,
+  "idle_behavior": "hold_last",
+  "palette": [
+    {
+      "name": "Red",
+      "hex": "#FF0000",
+      "osc_cue": "Red",
+      "rgb": [
+        255,
+        0,
+        0
+      ],
+      "r_min": 160,
+      "r_max": 255,
+      "g_min": 0,
+      "g_max": 90,
+      "b_min": 0,
+      "b_max": 90
+    },
+    {
+      "name": "Green",
+      "hex": "#00FF00",
+      "osc_cue": "Green",
+      "rgb": [
+        0,
+        255,
+        0
+      ],
+      "r_min": 0,
+      "r_max": 90,
+      "g_min": 140,
+      "g_max": 255,
+      "b_min": 0,
+      "b_max": 110
+    },
+    {
+      "name": "Cyan",
+      "hex": "#00FFFF",
+      "osc_cue": "Cyan",
+      "rgb": [
+        0,
+        255,
+        255
+      ],
+      "r_min": 0,
+      "r_max": 120,
+      "g_min": 140,
+      "g_max": 255,
+      "b_min": 140,
+      "b_max": 255
+    },
+    {
+      "name": "Magenta",
+      "hex": "#FF00FF",
+      "osc_cue": "Magenta",
+      "rgb": [
+        255,
+        0,
+        255
+      ],
+      "r_min": 140,
+      "r_max": 255,
+      "g_min": 0,
+      "g_max": 110,
+      "b_min": 140,
+      "b_max": 255
+    },
+    {
+      "name": "Amber",
+      "hex": "#FFBF00",
+      "osc_cue": "Amber",
+      "rgb": [
+        255,
+        191,
+        0
+      ],
+      "r_min": 180,
+      "r_max": 255,
+      "g_min": 110,
+      "g_max": 230,
+      "b_min": 0,
+      "b_max": 90
+    }
+  ],
+  "osc": {
+    "target_ip": "192.168.10.20",
+    "target_port": 8000,
+    "command_template": "/gma/cmd",
+    "argument_template": "Go\u002B Cue {cue_name}"
+  },
+  "artnet": {
+    "bind_nic": "0.0.0.0",
+    "target_ip": "192.168.10.30",
+    "net": 0,
+    "subnet": 0,
+    "universe": 1,
+    "start_channel": 0,
+    "keepalive": true
+  }
+}

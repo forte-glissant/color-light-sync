@@ -1,0 +1,18 @@
+# NDI SDK DLL — not redistributable, must be copied manually
+src/NdiColorTrigger/NDI/
+
+# Build outputs
+bin/
+obj/
+publish/
+artifacts/
+installer/output/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# OS
+.DS_Store
+Thumbs.db
